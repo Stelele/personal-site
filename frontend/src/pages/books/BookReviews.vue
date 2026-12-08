@@ -77,9 +77,9 @@ import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useSeoMeta } from "@unhead/vue";
 import type { BreadcrumbItem } from "@nuxt/ui";
-import moment from "moment";
 import { genreSlug as toGenreSlug, useBooksStore } from "@/stores/books-store";
 import { useSideBarStore } from "@/stores/sidebar-store";
+import { formatDate } from "@/composables/usePostRenderer";
 
 const route = useRoute();
 const booksStore = useBooksStore();
@@ -104,10 +104,6 @@ const description = computed(() =>
 onMounted(() => {
   if (!booksStore.isLoaded) booksStore.update();
 });
-
-function formatDate(date: string): string {
-  return moment(date).format("MMMM D, YYYY");
-}
 
 const breadcrumbLinks = computed<BreadcrumbItem[]>(() => [
   { label: "Home", to: "/", onClick: () => sidebarStore.init("/") },

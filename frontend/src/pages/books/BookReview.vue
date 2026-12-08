@@ -53,7 +53,6 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-import { useSeoMeta } from "@unhead/vue";
 import type { BreadcrumbItem } from "@nuxt/ui";
 import { useBooksStore } from "@/stores/books-store";
 import { useSideBarStore } from "@/stores/sidebar-store";
@@ -69,7 +68,8 @@ const sidebarStore = useSideBarStore();
 
 const genreSlug = computed(() => route.params.genre as string);
 const genre = computed(() => booksStore.findGenre(genreSlug.value));
-const review = computed(() => booksStore.findReview(route.params.slug as string));
+const reviewSlug = computed(() => route.params.slug as string);
+const review = computed(() => booksStore.findReview(genreSlug.value, reviewSlug.value));
 
 onMounted(() => {
   if (!booksStore.isLoaded) booksStore.update();
@@ -93,7 +93,7 @@ const asPost = computed<Post | undefined>(() => {
   };
 });
 
-const contentType = computed<"markdown" | "html">(() => "markdown");
+const contentType = computed(() => booksStore.contentType);
 const isDataReady = computed(() => booksStore.isLoaded);
 
 const { augmentedContent, isLoading, isNotFound, formatDate } = usePostRenderer({
@@ -113,11 +113,7 @@ const breadcrumbLinks = computed<BreadcrumbItem[]>(() => [
     to: `/books/${genreSlug.value}`,
     onClick: () => sidebarStore.init(`/books/${genreSlug.value}`),
   },
-  { label: review.value?.title ?? "" },
+  { label: review.value?.title ?? reviewSlug.value },
 ]);
 
-useSeoMeta({
-  title: () => (review.value ? `${review.value.title} - Book Review` : "Book Review"),
-  description: () => review.value?.description ?? "A book review.",
-});
 </script>

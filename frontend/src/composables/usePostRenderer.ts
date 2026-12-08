@@ -33,6 +33,11 @@ function getAbsoluteImageUrl(image: string | undefined): string {
   return `${base}${img}`;
 }
 
+export function formatDate(date: string): string {
+  if (!moment(date).isValid()) return "Never Published";
+  return moment(date).format("MMMM D, YYYY");
+}
+
 export interface UsePostRendererInput {
   post: ComputedRef<Post | undefined>;
   contentType: ComputedRef<"markdown" | "html">;
@@ -57,11 +62,6 @@ export function usePostRenderer(
   const showCanonical = computed(() => {
     return post.value?.link?.startsWith("https://") ?? false;
   });
-
-  function formatDate(date: string): string {
-    if (!moment(date).isValid()) return "Never Published";
-    return moment(date).format("MMMM D, YYYY");
-  }
 
   function renderContent() {
     parsedMarkdown.value = "";

@@ -22,6 +22,7 @@ export function genreSlug(tag: string): string {
 
 export const useBooksStore = defineStore("BooksStore", () => {
   const reviews = ref<PublicPost[]>([]);
+  const contentType = ref<"markdown" | "html">("markdown");
   const isLoading = ref(false);
   const hasFailed = ref(false);
   // "not yet requested" is distinct from "requested and there were none", so an
@@ -34,6 +35,11 @@ export const useBooksStore = defineStore("BooksStore", () => {
     hasFailed.value = false;
     try {
       const blog = await getPublicBlog(BOOKS_BLOG_SLUG);
+      if (!blog) {
+        // Otherwise a renamed blog looks exactly like one with nothing published.
+        console.warn(`The CMS has no "${BOOKS_BLOG_SLUG}" blog, so there are no book reviews.`);
+      }
+      contentType.value = blog?.contentType === "html" ? "html" : "markdown";
       reviews.value = blog ? await getPublicPosts(blog.id) : [];
       isLoaded.value = true;
     } catch (error) {
@@ -65,12 +71,17 @@ export const useBooksStore = defineStore("BooksStore", () => {
     return reviews.value.filter((r) => genreSlug(r.tag) === slug);
   }
 
-  function findReview(slug: string): PublicPost | undefined {
-    return reviews.value.find((r) => r.slug === slug);
+  /**
+   * A review is found only under its own genre, so each review has one URL and a
+   * mistyped genre is a not-found rather than a page with a bogus breadcrumb.
+   */
+  function findReview(genre: string, slug: string): PublicPost | undefined {
+    return reviews.value.find((r) => r.slug === slug && genreSlug(r.tag) === genre);
   }
 
   return {
     reviews,
+    contentType,
     genres,
     isLoading,
     isLoaded,

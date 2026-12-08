@@ -7,7 +7,8 @@ import { useBooksStore } from "@/stores/books-store";
 
 // Genres come from the tags on published reviews, so the list is not fixed. These
 // are only the icons for genres known when this was written; any other gets the
-// default book icon rather than no entry.
+// default book icon rather than no entry. Keys are genreSlug() of the CMS tag, so
+// renaming a tag in the CMS drops its icon here.
 const GENRE_ICONS: Record<string, string> = {
   fantasy: "i-mdi-wizard-hat",
   isekai: "i-mdi-book-open-variant",
