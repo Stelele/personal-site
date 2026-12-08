@@ -81,7 +81,7 @@ function baseUrl(): string {
   // proxy, which has no /public route to forward to.
   const configured = import.meta.env.VITE_CMS_API_URL as string | undefined;
   if (!configured) {
-    throw new Error("VITE_CMS_API_URL is not set, so projects cannot be fetched.");
+    throw new Error("VITE_CMS_API_URL is not set, so CMS content cannot be fetched.");
   }
   return `${configured.replace(/\/+$/, "")}/public`;
 }
@@ -105,4 +105,49 @@ export async function getPublicProject(slug: string): Promise<PublicProject | nu
     throw new Error(`GET /public/projects/${slug} failed with ${response.status}`);
   }
   return (await response.json()) as PublicProject;
+}
+
+export interface PublicBlog {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  icon: string;
+  contentType: string;
+}
+
+export interface PublicPost {
+  id: string;
+  blogId: string;
+  title: string;
+  slug: string;
+  content: string;
+  description?: string | null;
+  tag: string;
+  coverImageUrl?: string | null;
+  publishedOn?: string | null;
+  canonicalUrl?: string | null;
+}
+
+export async function getPublicBlog(slug: string): Promise<PublicBlog | null> {
+  const query = new URLSearchParams({ slugs: slug });
+  const response = await fetch(`${baseUrl()}/blogs?${query}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`GET /public/blogs?slugs=${slug} failed with ${response.status}`);
+  }
+  const blogs = (await response.json()) as PublicBlog[];
+  return blogs.find((b) => b.slug === slug) ?? null;
+}
+
+/** Published posts only: the CMS filters drafts out of every /public query. */
+export async function getPublicPosts(blogId: string): Promise<PublicPost[]> {
+  const response = await fetch(`${baseUrl()}/blogs/${encodeURIComponent(blogId)}/posts`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`GET /public/blogs/${blogId}/posts failed with ${response.status}`);
+  }
+  return (await response.json()) as PublicPost[];
 }

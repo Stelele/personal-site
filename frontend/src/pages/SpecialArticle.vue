@@ -1,4 +1,4 @@
-  <template>
+<template>
   <div class="min-w-full min-h-full lg:p-8">
     <UContainer class="lg:max-w-9/10">
       <UBreadcrumb :items="breadcrumbs" class="mb-4" />
@@ -43,10 +43,14 @@ import PostSkeleton from "@/components/PostSkeleton.vue";
 import type { BreadcrumbItem } from "@nuxt/ui";
 import "plyr/dist/plyr.css";
 
+// One page for every "Why I ..." article: each is a post in the CMS's special
+// blog, so a route only has to say which one.
+const props = defineProps<{ slug: string; fallbackTitle: string }>();
+
 const articlesStore = useArticlesStore();
 const sidebarStore = useSideBarStore();
 
-const post = computed(() => articlesStore.findPostBySlug("special", "why-i-blog"));
+const post = computed(() => articlesStore.findPostBySlug("special", props.slug));
 
 const contentType = computed<"markdown" | "html">(() => {
   return articlesStore.findBlog("special")?.contentType ?? "markdown";
@@ -68,6 +72,6 @@ usePlyrAudio({
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
   { label: "Home", to: "/", onClick: () => sidebarStore.init("/") },
-  { label: post.value?.title ?? "Why I blog" },
+  { label: post.value?.title ?? props.fallbackTitle },
 ]);
 </script>
