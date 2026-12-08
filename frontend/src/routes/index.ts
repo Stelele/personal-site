@@ -9,6 +9,8 @@ const WhyIBlogPage = () => import("@/pages/blog/WhyIBlog.vue");
 const ProjectsIndex = () => import("@/pages/projects/ProjectsIndex.vue");
 const CategoryIndex = () => import("@/pages/projects/CategoryIndex.vue");
 const ProjectView = () => import("@/pages/projects/ProjectView.vue");
+const BookReviews = () => import("@/pages/books/BookReviews.vue");
+const BookReview = () => import("@/pages/books/BookReview.vue");
 
 const routes: RouteRecordRaw[] = [
   {
@@ -75,12 +77,20 @@ const routes: RouteRecordRaw[] = [
   {
     path: "/books",
     name: "Books",
-    component: WorkInProgress,
+    component: BookReviews,
+    meta: { title: "Book Reviews", scrollToTop: true },
   },
   {
     path: "/books/:genre",
     name: "BooksByGenre",
-    component: WorkInProgress,
+    component: BookReviews,
+    meta: { scrollToTop: true },
+  },
+  {
+    path: "/books/:genre/:slug",
+    name: "BookReview",
+    component: BookReview,
+    meta: { scrollToTop: true },
   },
   {
     path: "/:catchAll(.*)",
