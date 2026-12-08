@@ -115,5 +115,4 @@ const breadcrumbLinks = computed<BreadcrumbItem[]>(() => [
   },
   { label: review.value?.title ?? reviewSlug.value },
 ]);
-
 </script>
