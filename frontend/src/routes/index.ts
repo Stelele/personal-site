@@ -5,7 +5,7 @@ const CV = () => import("@/pages/home/CV.vue");
 const Blog = () => import("@/pages/blog/Blog.vue");
 const AllPosts = () => import("@/pages/blog/AllPosts.vue");
 const WorkInProgress = () => import("@/pages/home/WorkInProgess.vue");
-const WhyIBlogPage = () => import("@/pages/blog/WhyIBlog.vue");
+const SpecialArticle = () => import("@/pages/SpecialArticle.vue");
 const ProjectsIndex = () => import("@/pages/projects/ProjectsIndex.vue");
 const CategoryIndex = () => import("@/pages/projects/CategoryIndex.vue");
 const ProjectView = () => import("@/pages/projects/ProjectView.vue");
@@ -34,7 +34,8 @@ const routes: RouteRecordRaw[] = [
   {
     path: "/why-i-blog",
     name: "WhyIBlog",
-    component: WhyIBlogPage,
+    component: SpecialArticle,
+    props: { slug: "why-i-blog", fallbackTitle: "Why I blog" },
     meta: { title: "Why I blog", scrollToTop: true },
   },
   {
@@ -73,6 +74,13 @@ const routes: RouteRecordRaw[] = [
     name: "Project",
     component: ProjectView,
     meta: { scrollToTop: true },
+  },
+  {
+    path: "/why-i-read",
+    name: "WhyIRead",
+    component: SpecialArticle,
+    props: { slug: "why-i-read", fallbackTitle: "Why I read" },
+    meta: { title: "Why I read", scrollToTop: true },
   },
   {
     path: "/books",

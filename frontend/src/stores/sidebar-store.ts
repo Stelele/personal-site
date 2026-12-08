@@ -128,6 +128,13 @@ export const useSideBarStore = defineStore("SideBarStore", () => {
       defaultOpen: false,
       children: [
         {
+          label: "Why I read books",
+          icon: "i-heroicons-question-mark-circle",
+          path: "/why-i-read",
+          active: currentLink.value?.path === "/why-i-read",
+          onSelect: () => navigateTo("/why-i-read"),
+        },
+        {
           label: "All reviews",
           icon: "i-heroicons-queue-list",
           path: "/books",
